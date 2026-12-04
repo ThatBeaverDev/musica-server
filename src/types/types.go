@@ -23,7 +23,8 @@ type WebExportedTrack struct {
 	Release  int   `json:"release"`
 	Number   int   `json:"number"`
 
-	ID string `json:"id"`
+	ID   string `json:"id"`
+	Size int64  `json:"sizeBytes"`
 
 	Score    float64       `json:"score"`
 	Subset   scores.Subset `json:"subset"`
@@ -48,7 +49,8 @@ func TrackToWeb(track *indexer.Track, scoresManager *scores.ScoreManager) *WebEx
 		Release:  track.Release,
 		Number:   track.Number,
 
-		ID: track.ID,
+		ID:   track.ID,
+		Size: track.Size,
 
 		Score:    score,
 		Subset:   scores.GetScoreSubset(score),

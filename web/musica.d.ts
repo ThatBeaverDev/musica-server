@@ -15,6 +15,7 @@ export interface Track {
 	discNumber?: number;
 
 	id: string;
+	sizeBytes: number;
 
 	score: number;
 	subset: Subset;
