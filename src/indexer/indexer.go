@@ -34,6 +34,7 @@ type Track struct {
 
 	Path string
 	ID   string
+	Size int64
 }
 
 func (t *Track) MarshalJSON() ([]byte, error) {

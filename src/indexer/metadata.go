@@ -153,6 +153,7 @@ func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 
 		ID:     id,
 		Number: number,
+		Size:   stats.Size(),
 	}
 
 	s.AddTrackToAlbumIfNotPresent(track)
