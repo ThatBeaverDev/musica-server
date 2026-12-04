@@ -15,6 +15,7 @@ import SmartContextMenu, {
 	smartContextMenuHelper
 } from "./components/contextMenus/SmartContextMenu";
 import Library from "./pages/Library";
+import Track from "./pages/Track";
 
 type ContextMenuActivator = ReturnType<
 	typeof smartContextMenuHelper
@@ -80,6 +81,7 @@ export default function App() {
 				<div className={styles.content} style={{ background }}>
 					<Routes>
 						<Route path="/" element={<Home />} />
+						<Route path="/track/:id" element={<Track />} />
 						<Route path="/album/:id" element={<Album />} />
 						<Route path="/artist/:id" element={<Artist />} />
 						<Route path="/playlist/:id" element={<Playlist />} />

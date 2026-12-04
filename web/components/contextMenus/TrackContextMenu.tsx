@@ -5,6 +5,7 @@ import { onTrackSearchAndPlay, player } from "../../Player";
 import PlaylistAdditionModal from "../modals/PlaylistAdditionModal";
 import {
 	DiscAlbum,
+	Info,
 	ListPlus,
 	Pen,
 	Play,
@@ -83,6 +84,13 @@ export default function TrackContextMenu({
 			icon: <User width={14} height={14} />,
 			action: () => {
 				navigation(`/artist/${track.albumArtistId}`);
+			}
+		},
+		{
+			label: "Show Track Information",
+			icon: <Info width={14} height={14} />,
+			action: () => {
+				navigation(`/track/${track.id}`);
 			}
 		}
 	].filter((item) => item !== undefined);
