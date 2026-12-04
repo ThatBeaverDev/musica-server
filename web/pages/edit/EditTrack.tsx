@@ -3,10 +3,10 @@ import { Track } from "../../musica";
 import { useEffect } from "preact/hooks";
 import { beforeTrackUpdate, getTrackMetadata } from "../../lib/metadata/tracks";
 import { getItemColours } from "../../lib/colour";
-import { colourScore } from "../../lib/score";
 import styles from "./editTrack.module.css";
 import { useNavigate } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
+import TrackView from "../components/TrackView";
 
 function FileInput({
 	name,
@@ -144,11 +144,6 @@ export default function EditTrack() {
 		return () => window.setBackground("transparent");
 	}, [colours]);
 
-	const icon = track ? `/api/track/${track.id}/art` : undefined;
-	document.title = track
-		? `Edit ${track.title} by ${track.artist} - Musica`
-		: "Edit Track Metadata - Musica";
-
 	const [title, setTitle] = useState(track?.title ?? "");
 	const isNewTitle = (track?.title ?? "") != title;
 
@@ -205,8 +200,6 @@ export default function EditTrack() {
 		if (!track) return;
 		if (!art) return;
 
-		console.debug(art);
-
 		const request = await fetch(`/api/track/${id}/editArt`, {
 			method: "POST",
 			body: art,
@@ -219,42 +212,13 @@ export default function EditTrack() {
 	}
 
 	return (
-		<>
-			<div className={styles.hero}>
-				<img className={styles.art} src={icon} />
-
-				<div>
-					<p className={styles.text}>Track (editing)</p>
-
-					<h1 className={styles.title}>
-						{track?.title ?? "Loading Track Metadata..."}
-					</h1>
-
-					<p className={styles.text}>
-						{track ? (
-							<>
-								<span>{track.artist}</span>
-								<span>
-									{track.release
-										? ` (${new Date(track.release).getFullYear()})`
-										: ""}
-								</span>
-							</>
-						) : undefined}
-					</p>
-					<p
-						className={styles.text}
-
-						style={{
-							color: track ? colourScore(track.score) : ""
-						}}
-					>
-						{track ? `Score: ${Math.round(track.score)}` : ""}
-					</p>
-				</div>
-			</div>
-
-			<div>
+		<TrackView
+			trackId={id}
+			preTitle="Edit"
+			backupTitle="Edit Track Metadata"
+			trackAction="(editing)"
+		>
+			<>
 				<h3>Metadata</h3>
 
 				{track ? (
@@ -323,7 +287,7 @@ export default function EditTrack() {
 				) : (
 					<p>Loading, Please wait...</p>
 				)}
-			</div>
-		</>
+			</>
+		</TrackView>
 	);
 }
