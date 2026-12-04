@@ -25,6 +25,7 @@ func ReorganiseLibrary(indexer *indexer.Indexer) error {
 	defer indexer.Index.Mutex.Unlock()
 
 	for _, track := range indexer.Index.Tracks {
+		// folder
 		artistDirUnsafe := track.AlbumArtist
 		artistDir := strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(artistDirUnsafe, "/", "-"), "\\", "-"), ".", "-")
 
@@ -40,7 +41,11 @@ func ReorganiseLibrary(indexer *indexer.Indexer) error {
 
 		newDir := filepath.Join(indexer.Index.Root, categoryDir, artistDir, albumDir)
 
+		// name
 		newFilenameUnsafe := track.Artist + " - " + track.Title
+		if track.AlbumIsSingleName || len(album.Tracks) == 1 {
+			newFilenameUnsafe = track.Title
+		}
 		newFilename := strings.ReplaceAll(strings.ReplaceAll(newFilenameUnsafe, "/", "-"), "\\", "-")
 
 		newPath := filepath.Join(newDir, newFilename)
