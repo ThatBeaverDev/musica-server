@@ -21,12 +21,12 @@ import (
 func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 	relative, err := filepath.Rel(s.WorkingDirectory, directory)
 	if err != nil {
-		return &Track{}, fmt.Errorf("Failed to calculate relative path of file: %w", err)
+		return nil, fmt.Errorf("Failed to calculate relative path of file: %w", err)
 	}
 
 	tags, err := taglib.ReadTags(directory)
 	if err != nil {
-		return &Track{}, fmt.Errorf("Failed to read file tags: %w", err)
+		return nil, fmt.Errorf("Failed to read file tags: %w", err)
 	}
 
 	// title
@@ -52,7 +52,7 @@ func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 
 	id, err := s.IdentityStorage.TrackId(title, artist)
 	if err != nil {
-		return &Track{}, fmt.Errorf("Failed to retrieve track ID: %w", err)
+		return nil, fmt.Errorf("Failed to retrieve track ID: %w", err)
 	}
 
 	// album
@@ -98,7 +98,7 @@ func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 		releaseTime, err := util.ParseYear(releaseStore)
 
 		if err != nil {
-			return &Track{}, fmt.Errorf("Failed to parse year of track: %w", err)
+			return nil, fmt.Errorf("Failed to parse year of track: %w", err)
 		}
 
 		release = int(releaseTime.UnixMilli())
@@ -126,13 +126,13 @@ func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 
 	stats, err := os.Stat(directory)
 	if err != nil {
-		return &Track{}, err
+		return nil, err
 	}
 	modified := stats.ModTime().Unix()
 
 	props, err := taglib.ReadProperties(directory)
 	if err != nil {
-		return &Track{}, fmt.Errorf("Failed to read file properties: %w", err)
+		return nil, fmt.Errorf("Failed to read file properties: %w", err)
 	}
 
 	track := &Track{
