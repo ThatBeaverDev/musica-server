@@ -118,18 +118,40 @@ func moveTrackNoExtUnsafe(indexer *indexer.Indexer, track *indexer.Track, newPat
 	bakFile := backupFileName(track)
 	newBakFile := newPath + ".bak" + ext
 
+	info, err := os.Stat(track.Path)
+	if err != nil {
+		return fmt.Errorf("failed to stat old track file: %w", err)
+	}
+	mtime := info.ModTime()
+
 	err = os.Rename(track.Path, realNewPath)
 	if err != nil {
 		return fmt.Errorf("failed to move track file: %w", err)
 	}
 	track.Path = realNewPath
 
+	err = os.Chtimes(realNewPath, info.ModTime(), mtime)
+	if err != nil {
+		indexer.Logger.Warn("failed to preserve modtime for track file:", err)
+	}
+
 	if _, err := os.Stat(bakFile); err == nil {
 		// no error, backup file exists, so we should also move that
+
+		info, err := os.Stat(bakFile)
+		if err != nil {
+			return fmt.Errorf("failed to stat old backup track file: %w", err)
+		}
+		mtime := info.ModTime()
 
 		err = os.Rename(bakFile, newBakFile)
 		if err != nil {
 			return fmt.Errorf("failed to move backup track file: %w", err)
+		}
+
+		err = os.Chtimes(newBakFile, info.ModTime(), mtime)
+		if err != nil {
+			indexer.Logger.Warn("failed to preserve backup modtime for track file:", err)
 		}
 	}
 
