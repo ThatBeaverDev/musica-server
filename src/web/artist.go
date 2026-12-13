@@ -26,7 +26,8 @@ func (ws *WebServer) listArtists(w http.ResponseWriter, r *http.Request) {
 
 	err := json.NewEncoder(&buf).Encode(list)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		ws.logger.Error("failed to encode JSON response: ", err.Error())
+		http.Error(w, "failed to encode JSON response", http.StatusInternalServerError)
 		return
 	}
 
@@ -81,7 +82,8 @@ func (ws *WebServer) bulkArtists(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := json.NewEncoder(w).Encode(result); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		ws.logger.Error("failed to encode JSON response: ", err.Error())
+		http.Error(w, "failed to encode JSON response", http.StatusInternalServerError)
 	}
 }
 
@@ -177,6 +179,7 @@ func (ws *WebServer) artistArtEndpoint(w http.ResponseWriter, r *http.Request) {
 	if webexported.Thumbnail == "" {
 		bytes, err = ws.artistAlbumFallbackArtBytes(artist.ID)
 		if err != nil {
+			ws.logger.Error("failed to retrieve fallback album cover file:", err.Error())
 			http.Error(w, "Error retrieving fallback album cover file for artistID '"+id+"'': "+err.Error(), http.StatusInternalServerError)
 			return
 		}

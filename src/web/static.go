@@ -11,7 +11,7 @@ func (ws *WebServer) static(route, filePath, contentType string) {
 		data, err := os.ReadFile(filePath)
 		if err != nil {
 			ws.logger.Error(fmt.Errorf("failed to read file for static route '"+route+"' -> '"+filePath+"'%w", err))
-			http.Error(w, "File for static method does not exist.", 500)
+			http.Error(w, "File for static method does not exist.", http.StatusInternalServerError)
 			return
 		}
 

@@ -22,7 +22,8 @@ func (ws *WebServer) listAlbums(w http.ResponseWriter, r *http.Request) {
 
 	err := json.NewEncoder(&buf).Encode(list)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		ws.logger.Error("failed to encode album response:", err.Error())
+		http.Error(w, "failed to encode JSON response", http.StatusInternalServerError)
 		return
 	}
 
@@ -128,7 +129,8 @@ func (ws *WebServer) albumColour(w http.ResponseWriter, r *http.Request) {
 
 	dominantColour, err := indexer.FindDominantColour(ws.logger, cover.Directory)
 	if err != nil {
-		http.Error(w, "Failed to extract dominant colour.", 500)
+		ws.logger.Error("Failed to extract dominant colour:", err.Error())
+		http.Error(w, "Failed to extract dominant colour.", http.StatusInternalServerError)
 	}
 
 	type DominantColourResponse struct {

@@ -178,7 +178,8 @@ func (ws *WebServer) trackColour(w http.ResponseWriter, r *http.Request) {
 
 	dominantColour, err := indexer.FindDominantColour(ws.logger, cover.Directory)
 	if err != nil {
-		http.Error(w, "Failed to extract dominant colour.", 500)
+		ws.logger.Error("Failed to extract dominant colour:", err.Error())
+		http.Error(w, "Failed to extract dominant colour.", http.StatusInternalServerError)
 	}
 
 	type DominantColourResponse struct {
