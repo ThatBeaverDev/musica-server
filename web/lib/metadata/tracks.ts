@@ -54,15 +54,27 @@ export async function getTrackMetadataBulk(ids: string[]): Promise<Track[]> {
 	const unknownIds = idSet.difference(knownIds);
 
 	if (unknownIds.size !== 0) {
-		const trackStatsRequest = await fetch(`/api/bulk/tracks/info`, {
-			headers: { tracks: JSON.stringify([...unknownIds]) },
-			priority: "high"
-		});
+		const newIDs = [...unknownIds];
 
-		const fetchedTracks: Track[] = await trackStatsRequest.json();
-		fetchedTracks.forEach((track) => {
-			loadTrack(track);
-		});
+		async function fetchSection(total: number = 1000) {
+			const trackStatsRequest = await fetch(`/api/bulk/tracks/info`, {
+				headers: {
+					tracks: JSON.stringify(newIDs.slice(0, total))
+				},
+				priority: "high"
+			});
+
+			const fetchedTracks: Track[] = await trackStatsRequest.json();
+			fetchedTracks.forEach((track) => {
+				loadTrack(track);
+			});
+		}
+
+		while (newIDs.length !== 0) {
+			await fetchSection();
+
+			newIDs.splice(0, 1000);
+		}
 	}
 
 	const results = ids.map((id) => trackMetadata.get(id));
