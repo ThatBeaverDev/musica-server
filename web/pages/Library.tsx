@@ -45,6 +45,32 @@ export default function Library() {
 	const [sortingOrder, setSortingOrder] = useState<SortingOrder>("highToLow");
 	const [view, setView] = useState<React.JSX.Element | null>(null);
 
+	const [selected, setSelected] = useState<Set<string>>(new Set());
+
+	const selectable = {
+		has: (id: string) => {
+			return selected.has(id);
+		},
+
+		IDs: () => {
+			return [...selected];
+		},
+
+		toggleId: (id: string) => {
+			const hasId = selectable.has(id);
+
+			if (hasId) {
+				// remove the ID
+				setSelected(
+					(old) => new Set([...old].filter((item) => item != id))
+				);
+			} else {
+				// add the ID
+				setSelected((old) => new Set([...old, id]));
+			}
+		}
+	};
+
 	useEffect(() => {
 		setView(null);
 		function sortByUserChoice<T extends Track | Album | Artist | Playlist>(
@@ -104,6 +130,7 @@ export default function Library() {
 									trackList={trackMetadata}
 									index={index}
 									art={true}
+									selectable={selectable}
 								/>
 							))}
 						</>
@@ -159,7 +186,7 @@ export default function Library() {
 		};
 
 		fetchData();
-	}, [filterType, sortingOrder, sortingType]);
+	}, [filterType, sortingOrder, sortingType, selected]);
 
 	return (
 		<div>
