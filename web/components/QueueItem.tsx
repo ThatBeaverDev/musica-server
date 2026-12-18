@@ -16,8 +16,8 @@ export default function QueueItem({
 			onClick={() => player.skipForward(offset)}
 			onContextMenu={(e) =>
 				activateContextMenu(e, {
-					type: "track",
-					track,
+					type: "tracks",
+					tracks: [track],
 					allowPlay: false
 				})
 			}

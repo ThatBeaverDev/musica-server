@@ -338,22 +338,24 @@ class AudioPlayer {
 		this.#renderQueue();
 	}
 
-	async startDynamicQueue(track?: Track) {
+	async startDynamicQueue(tracks?: Track[]) {
 		this.resetQueue();
+
+		let i = 0;
 
 		this.queue = {
 			isDynamic: true,
 
 			loop: LoopState.none,
 
-			playlist: track ? [track] : [],
-			playOrder: track ? [0] : [],
+			playlist: tracks ? tracks : [],
+			playOrder: tracks ? tracks.map(() => i++) : [],
 			isInitiated: false,
 
 			currentPlayOrderIndex: 0
 		};
 
-		if (!track) {
+		if (!tracks || tracks.length == 0) {
 			// make sure there is at least one track ready to play, the populator loop can finish it
 			await this.#insureDynamicQueueLength(false);
 		}

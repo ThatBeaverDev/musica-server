@@ -8,13 +8,13 @@ import TrackContextMenu from "./TrackContextMenu";
 
 export type SmartContextMenu =
 	| {
-			type: "track";
-			track: Track;
+			type: "tracks";
+			tracks: Track[];
 			allowPlay?: true;
 			trackList: Track[];
 			index: number;
 	  }
-	| { type: "track"; track: Track; allowPlay: false }
+	| { type: "tracks"; tracks: Track[]; allowPlay: false }
 	| { type: "album"; album: Album }
 	| { type: "artist"; artist: Artist }
 	| { type: "playlist"; playlist: Playlist };
@@ -33,23 +33,25 @@ export default function SmartContextMenu({
 	menu: SmartContextMenu;
 }) {
 	switch (menu.type) {
-		case "track":
+		case "tracks":
 			return (
 				<TrackContextMenu
 					x={x}
 					y={y}
-					track={menu.track}
+					tracks={menu.tracks}
 					allowPlay={menu.allowPlay}
 					onPlay={() => {
-						if (menu.type != "track" || menu.allowPlay == false)
-							return;
+						if (menu.type != "tracks" || !menu.allowPlay) return;
 
-						const { index, track: item } = menu;
+						const { index, tracks } = menu;
 
 						player.setQueue(
 							menu.trackList.slice(0, index - 1),
-							item,
-							menu.trackList.slice(index + 1)
+							tracks[0],
+							[
+								...tracks.slice(1),
+								...menu.trackList.slice(index + 1)
+							]
 						);
 						player.resume();
 					}}

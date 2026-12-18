@@ -18,48 +18,52 @@ export default function TrackContextMenu({
 	x,
 	y,
 
-	track,
+	tracks,
 	allowPlay = true,
 	onPlay
 }: {
 	x: number;
 	y: number;
 
-	track: Track;
+	tracks: Track[];
 	allowPlay?: boolean;
 	onPlay: (shuffle?: boolean) => void;
 }) {
 	const navigation = useNavigate();
 
-	function dynamicQueueFromHere() {
-		onTrackSearchAndPlay(track.id);
+	const oneTrack = tracks.length == 1 ? tracks[0] : undefined;
 
-		player.startDynamicQueue(track);
+	function dynamicQueueFromHere() {
+		tracks.forEach((track) => () => {
+			onTrackSearchAndPlay(track.id);
+		});
+
+		player.startDynamicQueue(tracks);
 	}
 
 	const items = [
-		allowPlay
+		oneTrack && allowPlay
 			? {
 					label: "Play",
 					icon: <Play width={14} height={14} />,
 					action: () => {
-						onTrackSearchAndPlay(track.id);
+						onTrackSearchAndPlay(oneTrack.id);
 						onPlay(false);
 					}
 				}
 			: undefined,
-		allowPlay
+		oneTrack
 			? {
 					label: "Edit Metadata",
 					icon: <Pen width={14} height={14} />,
-					action: () => navigation(`/edit/track/${track.id}`)
+					action: () => navigation(`/edit/track/${oneTrack.id}`)
 				}
 			: undefined,
 		{
 			label: "Add to Playlist",
 			icon: <ListPlus width={14} height={14} />,
 			action: () => {
-				window.setModal(<PlaylistAdditionModal tracks={[track]} />);
+				window.setModal(<PlaylistAdditionModal tracks={tracks} />);
 			}
 		},
 		{
@@ -72,27 +76,33 @@ export default function TrackContextMenu({
 			icon: <Route width={14} height={14} />,
 			action: () => dynamicQueueFromHere()
 		},
-		{
-			label: "Show Album",
-			icon: <DiscAlbum width={14} height={14} />,
-			action: () => {
-				navigation(`/album/${track.albumId}`);
-			}
-		},
-		{
-			label: "Show Artist",
-			icon: <User width={14} height={14} />,
-			action: () => {
-				navigation(`/artist/${track.albumArtistId}`);
-			}
-		},
-		{
-			label: "Show Track Information",
-			icon: <Info width={14} height={14} />,
-			action: () => {
-				navigation(`/track/${track.id}`);
-			}
-		}
+		oneTrack
+			? {
+					label: "Show Album",
+					icon: <DiscAlbum width={14} height={14} />,
+					action: () => {
+						navigation(`/album/${oneTrack.albumId}`);
+					}
+				}
+			: undefined,
+		oneTrack
+			? {
+					label: "Show Artist",
+					icon: <User width={14} height={14} />,
+					action: () => {
+						navigation(`/artist/${oneTrack.albumArtistId}`);
+					}
+				}
+			: undefined,
+		oneTrack
+			? {
+					label: "Show Track Information",
+					icon: <Info width={14} height={14} />,
+					action: () => {
+						navigation(`/track/${oneTrack.id}`);
+					}
+				}
+			: undefined
 	].filter((item) => item !== undefined);
 
 	return (
@@ -100,7 +110,11 @@ export default function TrackContextMenu({
 			x={x}
 			y={y}
 
-			title={`${track.title} by ${track.artist}`}
+			title={
+				oneTrack
+					? `${oneTrack.title} by ${oneTrack.artist}`
+					: `${tracks.length} Tracks`
+			}
 			items={items}
 		></ContextMenu>
 	);

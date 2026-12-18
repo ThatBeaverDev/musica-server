@@ -37,8 +37,8 @@ export default function AlbumTrack({
 			}}
 			onContextMenu={(e) =>
 				activateContextMenu(e, {
-					type: "track",
-					track,
+					type: "tracks",
+					tracks: [track],
 					trackList,
 					index
 				})
