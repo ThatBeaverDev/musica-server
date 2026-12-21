@@ -20,15 +20,16 @@ func parseV1(jsonData []byte) (TrackHistoryMap, error) {
 	if err := json.Unmarshal(jsonData, &payload); err != nil {
 		return nil, err
 	}
+
 	if payload.Version != 1 {
 		return nil, errors.New("not version 1 storage format")
 	}
+
 	return payload.History, nil
 }
 
 // load data from appropriate version
 func readHistory(indexer *indexer.Indexer) (History, error) {
-
 	jsonData, err := os.ReadFile(indexer.Config.HistoryFile)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
