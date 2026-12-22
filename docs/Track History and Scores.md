@@ -12,14 +12,13 @@
     - Durations higher than 60% are a positive mark
     - This is linear - mark `-50` for 0s listened, mark `+50` for 100%/6 minutes
       listened.
-    - If a track was skipped at the end of the duration, the mark has `25`
-      subtracted
     - If a track was searched for, the mark is multiplied by `1.2x`.
     - Duration is NOT the time through the track that the playback ended, it is
       the duration spent listening to the track.
     - Therefore,
       `mark(d, duration % of min(track length, 6 mins)) = (4d/5) - 50`
-- Score is defined as the average of the last 30 marks.
+- Score is defined as the average of the last 30 marks. If there are less then 5
+  marks, the total marks is divided by 5.
 
 ## Random mixing
 
