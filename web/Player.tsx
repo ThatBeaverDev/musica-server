@@ -8,6 +8,7 @@ import DesktopPlayer from "./players/player.desktop";
 import FullscreenPlayer from "./players/player.fullscreen";
 import styles from "./player.module.css";
 import { getScoreSubset } from "./lib/subset";
+import Stopwatch from "./lib/stopwatch";
 
 const willDebug = true;
 function debug(...data: any[]) {
@@ -59,6 +60,7 @@ async function getRandomMix() {
 
 class AudioPlayer {
 	audio: HTMLAudioElement;
+	stopwatch = new Stopwatch();
 
 	queue: Queue = {
 		isDynamic: false,
@@ -77,13 +79,7 @@ class AudioPlayer {
 
 	// Callbacks
 	// current track played fully
-	onTrackPlayed?: (track: Track) => void;
-	// user skipped this track when it was playing
-	onTrackSkipped?: (
-		track: Track,
-		secondsPlayed: number,
-		duration: number
-	) => void;
+	onTrackPlayed?: (track: Track, durationPercent: number) => void;
 
 	// for updating the UI
 	onTrackUpdate?: (track: Track | undefined) => void;
@@ -102,11 +98,23 @@ class AudioPlayer {
 
 		/* ----- Audio rollover when finished ----- */
 
+		this.audio.addEventListener("playing", () => {
+			this.stopwatch.unpause();
+		});
+		// user pauses it
+		this.audio.addEventListener("pause", () => {
+			this.stopwatch.pause();
+		});
+		// starts buffering after playing before
+		this.audio.addEventListener("waiting", () => {
+			this.stopwatch.pause();
+		});
+
 		this.audio.addEventListener("ended", () => {
 			// broadcast finish
 			if (this.currentTrack) {
 				debug("Event: Track played to 100%", this.currentTrack);
-				this.onTrackPlayed?.(this.currentTrack);
+				this.#concludeCurrentTrackPlayback(this.currentTrack);
 			}
 
 			if (navigator.mediaSession) {
@@ -117,6 +125,7 @@ class AudioPlayer {
 		});
 
 		/* ----- Keyboard controls ----- */
+
 		window.addEventListener("keydown", (event) => {
 			if (document.activeElement instanceof HTMLInputElement) return; // don't catch spaces there
 
@@ -150,6 +159,26 @@ class AudioPlayer {
 			);
 			navigator.mediaSession.setActionHandler("stop", () => this.stop());
 		}
+	}
+
+	#concludeCurrentTrackPlayback(track: Track) {
+		const durationMs = this.stopwatch.stop();
+		const durationSeconds = durationMs / 1000;
+		const percentage =
+			durationSeconds / Math.min(this.audio.duration, 6 * 60); // use lowest of track duration and 6 mins.
+
+		if (this.audio.duration == Infinity) {
+			debug("No rating: track duration was infinity");
+			return; // it hadn't loaded
+		}
+		if (this.audio.duration == 0) {
+			debug("No rating: track duration was zero");
+			return; // clearly not right.
+		}
+
+		debug("Conclusion:", track, percentage);
+
+		this.onTrackPlayed?.(track, percentage);
 	}
 
 	get currentTrack(): Track | undefined {
@@ -499,6 +528,12 @@ class AudioPlayer {
 			return;
 		}
 
+		const current = this.currentTrack;
+		if (current && !this.audio.ended) {
+			debug("Event: track skipped back", current);
+			this.#concludeCurrentTrackPlayback(current);
+		}
+
 		await this.rollover(-1);
 	}
 
@@ -508,11 +543,7 @@ class AudioPlayer {
 		const current = this.currentTrack;
 		if (current && !this.audio.ended) {
 			debug("Event: track manually skipped", current);
-			this.onTrackSkipped?.(
-				current,
-				this.audio.currentTime,
-				this.audio.duration
-			);
+			this.#concludeCurrentTrackPlayback(current);
 		}
 
 		this.audio.pause();
@@ -552,16 +583,11 @@ class AudioPlayer {
 export const player = new AudioPlayer();
 // @ts-expect-error
 globalThis.player = player;
-player.onTrackPlayed = async (track) => {
-	const request = await fetch(`/api/track/${track.id}/played`);
-	const { newScore } = await request.json();
+player.onTrackPlayed = async (track, durationPercent) => {
+	const headers = new Headers();
+	headers.set("listenedPercent", String(durationPercent));
 
-	track.score = newScore;
-	track.subset = getScoreSubset(track.score);
-	loadTrack(track);
-};
-player.onTrackSkipped = async (track) => {
-	const request = await fetch(`/api/track/${track.id}/skipped`);
+	const request = await fetch(`/api/track/${track.id}/played`, { headers });
 	const { newScore } = await request.json();
 
 	track.score = newScore;
