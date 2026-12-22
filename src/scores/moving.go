@@ -16,7 +16,7 @@ func (s *ScoreManager) ChangeTrackId(oldID string, newID string) error {
 	scoreData, ok := s.trackScores[oldID]
 	if ok {
 
-		err := s.history.ChangeTrackId(oldID, newID)
+		err := s.History.ChangeTrackId(oldID, newID)
 		if err != nil {
 			return fmt.Errorf("failed to change history track id: %w", err)
 		}

@@ -13,7 +13,7 @@ import (
 )
 
 type ScoreManager struct {
-	history *history.HistoryManager
+	History *history.HistoryManager
 	config  *config.Config
 
 	trackScores shared.TrackScoreMap // id to score
@@ -35,7 +35,7 @@ func New(indexer *indexer.Indexer) (*ScoreManager, error) {
 	}
 
 	scoreManager := &ScoreManager{
-		history:     history,
+		History:     history,
 		config:      indexer.Config,
 		trackScores: trackScores, // track to score (-50 to 50)
 		indexer:     indexer,
@@ -67,7 +67,7 @@ func (scores *ScoreManager) DeltaScore(track *indexer.Track, delta float64) {
 		return
 	}
 
-	scores.history.OnUpdateScore(track, data.Score, data.Date)
+	scores.History.OnUpdateScore(track, data.Score, data.Date)
 
 	// calculate decay
 	daysElapsed := now.Sub(data.Date).Hours() / 24.0
@@ -116,9 +116,19 @@ func (scores *ScoreManager) SpecificPlay(track *indexer.Track) {
 	scores.DeltaScore(track, 5)
 }
 
-func (scores *ScoreManager) Played(track *indexer.Track) {
+func (scores *ScoreManager) Played(track *indexer.Track, durationPercent float64) {
 	scores.DeltaScore(track, 4)
-	scores.history.OnTrackPlay(track)
+
+	// keep in range 0% -> 100%
+	if durationPercent > 1 {
+		durationPercent = 1
+	} else if durationPercent < 0 {
+		durationPercent = 0
+	}
+
+	mark := (90 * durationPercent) - 50
+
+	scores.History.OnTrackPlay(track, mark)
 }
 
 func (scores *ScoreManager) Skipped(track *indexer.Track) {

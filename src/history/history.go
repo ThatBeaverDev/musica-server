@@ -10,12 +10,26 @@ import (
 	"time"
 )
 
+type HistoryActionType string
+
+const (
+	PlayHistoryAction HistoryActionType = "play"
+)
+
+type HistoryAction struct {
+	Time time.Time `json:"time"`
+	Type HistoryActionType
+	Mark float64
+}
+
 type ScoreEntryList []*shared.TrackScoreEntry
 type PlayRecord map[string]int64
+type ActionsLog []*HistoryAction
 
 type TrackHistoryStore struct {
-	Scores ScoreEntryList `json:"scores"`
-	Plays  PlayRecord     `json:"plays"`
+	Scores  ScoreEntryList `json:"scores"`
+	Plays   PlayRecord     `json:"plays"`
+	Actions ActionsLog     `json:"actions"`
 
 	Title  string `json:"title,omitempty"`
 	Artist string `json:"artist,omitempty"`
@@ -76,22 +90,6 @@ func (history *HistoryManager) OnUpdateScore(track *indexer.Track, oldScore floa
 		}
 	} else {
 		trackEntry.Scores = append(trackEntry.Scores, entryStore)
-	}
-
-	go history.store()
-}
-
-func (history *HistoryManager) OnTrackPlay(track *indexer.Track) {
-	now := time.Now()
-	dateStr := now.Format("2006-01-02")
-
-	plays := history.History.Tracks[track.ID].Plays
-
-	data, ok := plays[dateStr]
-	if !ok {
-		plays[dateStr] = 1
-	} else {
-		plays[dateStr] = data + 1
 	}
 
 	go history.store()

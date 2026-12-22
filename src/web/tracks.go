@@ -226,9 +226,22 @@ func (ws *WebServer) trackPlayed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ws.scores.Played(track)
+	listenedPercentHeader := r.Header.Get("listenedPercent")
+	if listenedPercentHeader == "" {
+		http.Error(w, "Track listened percentage must be specified in the 'listenedPercent' header.", http.StatusBadRequest)
+		return
+	}
 
-	err := json.NewEncoder(w).Encode(NewScoreValue{NewScore: ws.scores.TrackScore(track.ID)})
+	listenedPercent, err := strconv.ParseFloat(listenedPercentHeader, 64)
+	if err != nil {
+		ws.logger.Error("failed to decode listenedPercent header ("+listenedPercentHeader+"): ", err.Error())
+		http.Error(w, "Invalid listened percentage (format error, see server console)", http.StatusBadRequest)
+		return
+	}
+
+	ws.scores.Played(track, listenedPercent)
+
+	err = json.NewEncoder(w).Encode(NewScoreValue{NewScore: ws.scores.TrackScore(track.ID)})
 	if err != nil {
 		ws.logger.Error("failed to encode JSON response: ", err.Error())
 		http.Error(w, "failed to encode JSON response", http.StatusInternalServerError)
