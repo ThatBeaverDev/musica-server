@@ -8,11 +8,19 @@ func (history *HistoryManager) CalculateTrackScore(trackID string) float64 {
 	}
 
 	totalMark := 0.0
-	for _, action := range store.Actions {
-		totalMark += action.Mark
+	actions := len(store.Actions)
+	counted := min(actions, 30)
+	for i := range counted {
+		idx := actions - (i + 1)
+		totalMark += store.Actions[idx].Mark
+
+		if i >= 29 {
+			break
+		}
 	}
 
-	averageMark := totalMark / float64(len(store.Actions))
+	divisor := max(counted, 5)
+	averageMark := totalMark / float64(divisor)
 
 	return averageMark
 }
