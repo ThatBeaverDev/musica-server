@@ -163,9 +163,9 @@ class AudioPlayer {
 
 	#concludeCurrentTrackPlayback(track: Track) {
 		const durationMs = this.stopwatch.stop();
-		const durationSeconds = durationMs / 1000;
-		const percentage =
-			durationSeconds / Math.min(this.audio.duration, 6 * 60); // use lowest of track duration and 6 mins.
+		const listeningDurationSeconds = durationMs / 1000;
+		const trackDur = Math.min(this.audio.duration, 6 * 60);
+		const percentage = listeningDurationSeconds / trackDur; // use lowest of track duration and 6 mins.
 
 		if (this.audio.duration == Infinity) {
 			debug("No rating: track duration was infinity");
@@ -176,7 +176,13 @@ class AudioPlayer {
 			return; // clearly not right.
 		}
 
-		debug("Conclusion:", track, percentage);
+		debug(
+			"Conclusion:",
+			track.title,
+			"percent",
+			percentage * 100 + "%",
+			listeningDurationSeconds + "/" + trackDur
+		);
 
 		this.onTrackPlayed?.(track, percentage);
 	}
