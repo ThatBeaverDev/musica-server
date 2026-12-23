@@ -40,7 +40,7 @@ func (ws *WebServer) albumInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	webExported := webTypes.AlbumToWeb(album, ws.scores)
+	webExported := webTypes.AlbumToWeb(album, ws.history)
 	err := json.NewEncoder(w).Encode(webExported)
 	if err != nil {
 		ws.logger.Error("failed to encode JSON response: ", err.Error())
@@ -70,7 +70,7 @@ func (ws *WebServer) bulkAlbums(w http.ResponseWriter, r *http.Request) {
 
 	for _, id := range ids {
 		if album, ok := ws.indexer.Index.Albums[id]; ok {
-			webExported := webTypes.AlbumToWeb(album, ws.scores)
+			webExported := webTypes.AlbumToWeb(album, ws.history)
 			result = append(result, webExported)
 		}
 	}

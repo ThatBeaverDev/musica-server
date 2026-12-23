@@ -44,7 +44,7 @@ func (ws *WebServer) artistInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	webExported := webTypes.ArtistToWeb(artist, ws.scores)
+	webExported := webTypes.ArtistToWeb(artist, ws.history)
 
 	err := json.NewEncoder(w).Encode(webExported)
 	if err != nil {
@@ -75,7 +75,7 @@ func (ws *WebServer) bulkArtists(w http.ResponseWriter, r *http.Request) {
 
 	for _, id := range ids {
 		if artist, ok := ws.indexer.Index.Artists[id]; ok {
-			webExported := webTypes.ArtistToWeb(artist, ws.scores)
+			webExported := webTypes.ArtistToWeb(artist, ws.history)
 
 			result = append(result, webExported)
 		}
@@ -171,7 +171,7 @@ func (ws *WebServer) artistArtEndpoint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	webexported := webTypes.ArtistToWeb(artist, ws.scores)
+	webexported := webTypes.ArtistToWeb(artist, ws.history)
 
 	var bytes []byte
 	var err error
@@ -208,7 +208,7 @@ func (ws *WebServer) artistColour(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	webexported := webTypes.ArtistToWeb(artist, ws.scores)
+	webexported := webTypes.ArtistToWeb(artist, ws.history)
 
 	var dir string
 	var err error

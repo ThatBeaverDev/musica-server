@@ -77,7 +77,7 @@ func (ws *WebServer) playlistInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	webExported := webTypes.PlaylistToWeb(playlist, ws.indexer, ws.scores)
+	webExported := webTypes.PlaylistToWeb(playlist, ws.indexer, ws.history)
 	err = json.NewEncoder(w).Encode(webExported)
 	if err != nil {
 		ws.logger.Error("failed to encode JSON response: ", err.Error())
@@ -124,7 +124,7 @@ func (ws *WebServer) bulkPlaylists(w http.ResponseWriter, r *http.Request) {
 
 	for _, id := range ids {
 		if playlist, err := ws.playlists.PlaylistById(id); err == nil {
-			webExported := webTypes.PlaylistToWeb(playlist, ws.indexer, ws.scores)
+			webExported := webTypes.PlaylistToWeb(playlist, ws.indexer, ws.history)
 			result = append(result, webExported)
 		}
 	}

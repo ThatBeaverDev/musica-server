@@ -1,6 +1,7 @@
 package indexer
 
 import (
+	"musica-server/src/history"
 	"musica-server/src/indexer"
 	"musica-server/src/playlists"
 	"musica-server/src/scores"
@@ -15,6 +16,7 @@ type SearchManager struct {
 	playlists *playlists.PlaylistManager
 	indexer   *indexer.Indexer
 	scores    *scores.ScoreManager
+	history   *history.HistoryManager
 }
 
 type SearchResult struct {
@@ -44,10 +46,11 @@ type rankedPlaylist struct {
 	Rank     int
 }
 
-func NewSearcher(indexer *indexer.Indexer, scores *scores.ScoreManager, playlists *playlists.PlaylistManager) *SearchManager {
+func NewSearcher(indexer *indexer.Indexer, scores *scores.ScoreManager, history *history.HistoryManager, playlists *playlists.PlaylistManager) *SearchManager {
 	return &SearchManager{
 		indexer:   indexer,
 		scores:    scores,
+		history:   history,
 		playlists: playlists,
 	}
 }
@@ -219,7 +222,7 @@ func (s *SearchManager) Query(query string) SearchResult {
 	for _, track := range s.indexer.Index.Tracks {
 		if rank := scoreTrack(query, track); rank != -1 {
 			rankedTracks = append(rankedTracks, rankedTrack{
-				Track: webTypes.TrackToWeb(track, s.scores),
+				Track: webTypes.TrackToWeb(track, s.history),
 				Rank:  rank,
 			})
 		}
@@ -228,7 +231,7 @@ func (s *SearchManager) Query(query string) SearchResult {
 	for _, album := range s.indexer.Index.Albums {
 		if rank := scoreAlbum(query, album); rank != -1 {
 			rankedAlbums = append(rankedAlbums, rankedAlbum{
-				Album: webTypes.AlbumToWeb(album, s.scores),
+				Album: webTypes.AlbumToWeb(album, s.history),
 				Rank:  rank,
 			})
 		}
@@ -237,7 +240,7 @@ func (s *SearchManager) Query(query string) SearchResult {
 	for _, artist := range s.indexer.Index.Artists {
 		if rank := scoreArtist(query, artist); rank != -1 {
 			rankedArtists = append(rankedArtists, rankedArtist{
-				Artist: webTypes.ArtistToWeb(artist, s.scores),
+				Artist: webTypes.ArtistToWeb(artist, s.history),
 				Rank:   rank,
 			})
 		}
@@ -253,7 +256,7 @@ func (s *SearchManager) Query(query string) SearchResult {
 
 		if rank := scorePlaylist(query, playlist); rank != -1 {
 			rankedPlaylists = append(rankedPlaylists, rankedPlaylist{
-				Playlist: webTypes.PlaylistToWeb(playlist, s.indexer, s.scores),
+				Playlist: webTypes.PlaylistToWeb(playlist, s.indexer, s.history),
 				Rank:     rank,
 			})
 		}

@@ -3,6 +3,7 @@ package webServer
 import (
 	"fmt"
 	identityStorage "musica-server/src"
+	"musica-server/src/history"
 	"musica-server/src/indexer"
 	"musica-server/src/logging"
 	"musica-server/src/playlists"
@@ -19,6 +20,7 @@ type WebServer struct {
 	indexer   *indexer.Indexer
 	search    *search.SearchManager
 	scores    *scores.ScoreManager
+	history   *history.HistoryManager
 	playlists *playlists.PlaylistManager
 
 	router *chi.Mux
@@ -27,14 +29,15 @@ type WebServer struct {
 	logger          *logging.Logger
 }
 
-func New(indexer *indexer.Indexer, idStorage *identityStorage.IdentityStorage, scores *scores.ScoreManager, playlists *playlists.PlaylistManager) *WebServer {
+func New(indexer *indexer.Indexer, idStorage *identityStorage.IdentityStorage, scores *scores.ScoreManager, history *history.HistoryManager, playlists *playlists.PlaylistManager) *WebServer {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 
 	ws := &WebServer{
 		indexer:   indexer,
-		search:    search.NewSearcher(indexer, scores, playlists),
+		search:    search.NewSearcher(indexer, scores, history, playlists),
 		scores:    scores,
+		history:   history,
 		playlists: playlists,
 
 		router: r,

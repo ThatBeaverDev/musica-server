@@ -86,7 +86,7 @@ func main() {
 		return
 	}
 
-	server := webServer.New(indexer, idStorage, scorer, playlistManager)
+	server := webServer.New(indexer, idStorage, scorer, scorer.History, playlistManager)
 
 	err = server.Listen(config.Port)
 	if err != nil {

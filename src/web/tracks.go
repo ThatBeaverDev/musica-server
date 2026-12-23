@@ -39,7 +39,7 @@ func (ws *WebServer) trackInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	webExported := webTypes.TrackToWeb(track, ws.scores)
+	webExported := webTypes.TrackToWeb(track, ws.history)
 	err := json.NewEncoder(w).Encode(webExported)
 	if err != nil {
 		ws.logger.Error("failed to encode JSON response: ", err.Error())
@@ -69,7 +69,7 @@ func (ws *WebServer) bulkTracks(w http.ResponseWriter, r *http.Request) {
 
 	for _, id := range ids {
 		if track, ok := ws.indexer.Index.Tracks[id]; ok {
-			webExported := webTypes.TrackToWeb(track, ws.scores)
+			webExported := webTypes.TrackToWeb(track, ws.history)
 			result = append(result, webExported)
 		}
 	}
