@@ -27,7 +27,12 @@ export default class Stopwatch {
 
 	stop(): number {
 		if (this.#elapsedMs == undefined) return 0; // hasn't started
-		if (this.#startTime == undefined) return this.#elapsedMs;
+		if (this.#startTime == undefined) {
+			const elapsedMs = this.#elapsedMs;
+			this.#elapsedMs = 0;
+
+			return elapsedMs;
+		}
 
 		const now = performance.now();
 		const elapsedMs = this.#elapsedMs + (now - this.#startTime);
