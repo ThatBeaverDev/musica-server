@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	ids "musica-server/src"
+	cache_dirs "musica-server/src/cacheDirs"
 	"musica-server/util"
 	"net/http"
 	"net/url"
@@ -199,19 +199,19 @@ func (s *Indexer) getOrCreateAlbumLocked(track *Track) *Album {
 		if ok {
 			artist.Albums = append(artist.Albums, album)
 		} else {
-			// no network. If not cached, returns nil.
-			extra, err := s.GetArtistExtraMetadata(album.Artist, false)
-			if err != nil {
-				s.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
-			}
-
 			artist := &Artist{
 				Name: album.Artist,
 
 				ID:     artistID,
 				Albums: []*Album{album},
-				Extra:  extra,
 			}
+
+			// no network. If not cached, returns nil.
+			extra, err := s.GetArtistExtraMetadata(artist, false)
+			if err != nil {
+				s.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
+			}
+			artist.Extra = extra
 
 			s.Index.Artists[artistID] = artist
 		}
@@ -382,7 +382,7 @@ func (s *Indexer) SetupSlowArtistExtraMetadataLoop() {
 		if artist != nil {
 			s.Logger.Debug("Loading metadata for '" + artist.Name + "'")
 
-			extra, err := s.GetArtistExtraMetadata(artist.Name, true)
+			extra, err := s.GetArtistExtraMetadata(artist, true)
 			if err != nil {
 				s.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
 				return
@@ -432,8 +432,10 @@ func requestExtraMetadata(name string) (*ExtraArtistMetadata, error) {
 	}
 }
 
-func (s *Indexer) GetArtistExtraMetadata(name string, network bool) (*ExtraArtistMetadata, error) {
-	dir := path.Join(s.CacheDirectory, fmt.Sprint(ids.Hash(name), "_extraMetadata.json"))
+func (s *Indexer) GetArtistExtraMetadata(artist *Artist, network bool) (*ExtraArtistMetadata, error) {
+	name := artist.Name
+
+	dir := cache_dirs.ArtistExtraMetadata(s.CacheDirectory, artist.ID)
 
 	var extra *ExtraArtistMetadata
 

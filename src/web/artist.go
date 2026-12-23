@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	cache_dirs "musica-server/src/cacheDirs"
 	"musica-server/src/indexer"
 	webTypes "musica-server/src/types"
 	"net/http"
 	"os"
-	"path"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -109,7 +109,7 @@ func requestArtistArt(artist *webTypes.WebExportedArtist) ([]byte, error) {
 }
 
 func (ws *WebServer) artistArt(artist *webTypes.WebExportedArtist) ([]byte, error) {
-	dir := path.Join(ws.indexer.CacheDirectory, fmt.Sprint(artist.ID, "_artist_art"))
+	dir := cache_dirs.ArtistArt(ws.indexer.CacheDirectory, artist.ID)
 
 	var imageBytes []byte
 
@@ -219,17 +219,14 @@ func (ws *WebServer) artistColour(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Error retrieving fallback album cover file for artistID '"+id+"'': "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		dir = path.Join(
-			ws.indexer.CacheDirectory,
-			fmt.Sprint("track_", artist.Albums[0].Tracks[0].ID, "_art"),
-		)
+		dir = cache_dirs.TrackArt(ws.indexer.CacheDirectory, artist.Albums[0].Tracks[0].ID)
 	} else {
 		_, err = ws.artistArt(webexported)
 		if err != nil {
 			http.Error(w, "Error retrieving cover file for ID '"+id+"'': "+err.Error(), http.StatusInternalServerError)
 			return
 		}
-		dir = path.Join(ws.indexer.CacheDirectory, fmt.Sprint(artist.ID, "_artist_art"))
+		dir = cache_dirs.ArtistArt(ws.indexer.CacheDirectory, artist.ID)
 	}
 
 	dominantColour, err := indexer.FindDominantColour(ws.logger, dir)

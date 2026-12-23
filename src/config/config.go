@@ -90,10 +90,45 @@ func (config *Config) GetCacheDirectory() (string, error) {
 
 	libraryhash := fmt.Sprint(ids.Hash(config.MediaLibrary))
 
+	cacheDirs := []string{
+		"track-art",
+		"track-extra-metadata",
+		"album-art",
+		"album-extra-metadata",
+		"artist-art",
+		"artist-extra-metadata",
+	}
+
 	libraryCache := path.Join(musicaCacheDir, libraryhash)
-	err := os.MkdirAll(libraryCache, 0700)
+
+	deleteCache := func() {
+		err := os.RemoveAll(libraryCache)
+		if err != nil {
+			panic(fmt.Errorf("failed to wipe library cache: %w", err))
+		}
+	}
+
+	// read cache version file
+	libraryVersionLog := path.Join(libraryCache, "version.txt")
+	contentsBytes, err := os.ReadFile(libraryVersionLog)
 	if err != nil {
-		return "", fmt.Errorf("Failed to create musica library cache directory: %w", err)
+		// assume broken
+		deleteCache()
+	}
+	contents := string(contentsBytes)
+
+	if contents != "1" {
+		// not our version. delete it
+		deleteCache()
+	}
+
+	for _, subfolder := range cacheDirs {
+		subDir := path.Join(libraryCache, subfolder)
+
+		err := os.MkdirAll(subDir, 0700)
+		if err != nil {
+			return "", fmt.Errorf("Failed to create musica library cache subdirectory '"+subDir+"': %w", err)
+		}
 	}
 
 	return libraryCache, nil

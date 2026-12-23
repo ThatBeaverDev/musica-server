@@ -6,10 +6,10 @@ import (
 	"image"
 	"image/jpeg"
 	_ "image/png"
+	cache_dirs "musica-server/src/cacheDirs"
 	"musica-server/src/logging"
 	"net/http"
 	"os"
-	"path"
 
 	"github.com/cenkalti/dominantcolor"
 	"github.com/nfnt/resize"
@@ -70,10 +70,7 @@ const fallbackArt = "./public/img/no-art.png"
 var FallbackCover = CoverResult{Mime: "image/png", Directory: fallbackArt}
 
 func (s *Indexer) GetCover(track Track) (CoverResult, error) {
-	artPath := path.Join(
-		s.CacheDirectory,
-		fmt.Sprint("track_", track.ID, "_art"),
-	)
+	artPath := cache_dirs.TrackArt(s.CacheDirectory, track.ID)
 
 	s.mutex.RLock()
 
@@ -127,10 +124,7 @@ func (s *Indexer) OnTrackArtChange(track *Track) error {
 		// cached entry exists, we'll unmark the cache and delete the entry
 		delete(s.trackToPictureStoreMap, track.ID)
 
-		artPath := path.Join(
-			s.CacheDirectory,
-			fmt.Sprint("track_", track.ID, "_art"),
-		)
+		artPath := cache_dirs.TrackArt(s.CacheDirectory, track.ID)
 
 		err := os.Remove(artPath)
 		if err != nil {
