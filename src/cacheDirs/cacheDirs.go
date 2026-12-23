@@ -13,6 +13,14 @@ func TrackArt(cacheDirectory string, trackID string) string {
 	)
 }
 
+func AlbumExtraMetadata(cacheDirectory string, albumID string) string {
+	return path.Join(
+		cacheDirectory,
+		"album-extra-metadata",
+		fmt.Sprint(albumID, ".json"),
+	)
+}
+
 func ArtistArt(cacheDirectory string, artistID string) string {
 	return path.Join(
 		cacheDirectory,

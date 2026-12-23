@@ -50,6 +50,8 @@ type Album struct {
 	Modified int64
 	Release  int
 	Tracks   []*Track
+
+	Extra *ExtraAlbumMetadata
 }
 
 func (a *Album) MarshalJSON() ([]byte, error) {
