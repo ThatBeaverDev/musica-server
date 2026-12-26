@@ -1,6 +1,7 @@
 package webTypes
 
 import (
+	"musica-server/src/history"
 	"musica-server/src/indexer"
 	"musica-server/src/scores"
 )
@@ -28,8 +29,8 @@ type WebExportedTrack struct {
 	Duration float64       `json:"duration"`
 }
 
-func TrackToWeb(track *indexer.Track, scoresManager *scores.ScoreManager) *WebExportedTrack {
-	score := scoresManager.TrackScore(track.ID)
+func TrackToWeb(track *indexer.Track, historyManager *history.HistoryManager) *WebExportedTrack {
+	score := historyManager.CalculateTrackScore(track.ID)
 
 	return &WebExportedTrack{
 		Title:  track.Title,

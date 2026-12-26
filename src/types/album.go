@@ -1,8 +1,8 @@
 package webTypes
 
 import (
+	"musica-server/src/history"
 	"musica-server/src/indexer"
-	"musica-server/src/scores"
 	"sort"
 )
 
@@ -32,12 +32,12 @@ type WebExportedAlbum struct {
 	Speed string `json:"speed,omitempty"`
 }
 
-func AlbumToWeb(album *indexer.Album, scoresManager *scores.ScoreManager) *WebExportedAlbum {
+func AlbumToWeb(album *indexer.Album, historyManager *history.HistoryManager) *WebExportedAlbum {
 	totalTrackScore := 0.0
 
 	var tracks []*WebExportedTrack
 	for _, track := range album.Tracks {
-		webExported := TrackToWeb(track, scoresManager)
+		webExported := TrackToWeb(track, historyManager)
 		tracks = append(tracks, webExported)
 
 		totalTrackScore += webExported.Score

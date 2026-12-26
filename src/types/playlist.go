@@ -1,9 +1,9 @@
 package webTypes
 
 import (
+	"musica-server/src/history"
 	"musica-server/src/indexer"
 	"musica-server/src/playlists"
-	"musica-server/src/scores"
 	"sort"
 )
 
@@ -17,7 +17,7 @@ type WebExportedPlaylist struct {
 	Modified int64               `json:"modified"`
 }
 
-func PlaylistToWeb(playlist *playlists.Playlist, indexer *indexer.Indexer, scoresManager *scores.ScoreManager) *WebExportedPlaylist {
+func PlaylistToWeb(playlist *playlists.Playlist, indexer *indexer.Indexer, historyManager *history.HistoryManager) *WebExportedPlaylist {
 	var tracks []*WebExportedTrack
 	indexer.Index.Mutex.RLock()
 	defer indexer.Index.Mutex.RUnlock()
@@ -27,7 +27,7 @@ func PlaylistToWeb(playlist *playlists.Playlist, indexer *indexer.Indexer, score
 			// we'll just log a warning
 			indexer.Logger.Warn("Track by ID '" + trackID + "', which is member of playlist by ID '" + playlist.ID + "' does not exist and will be excluded from web serving.")
 		} else {
-			webExported := TrackToWeb(track, scoresManager)
+			webExported := TrackToWeb(track, historyManager)
 			tracks = append(tracks, webExported)
 		}
 	}
