@@ -6,6 +6,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -182,6 +183,13 @@ func (s *Indexer) getOrCreateAlbumLocked(track *Track) *Album {
 			ID:       albumID,
 		}
 
+		// no network. If not cached, returns nil.
+		extra, err := s.GetAlbumExtraMetadata(album, false)
+		if err != nil {
+			s.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
+		}
+		album.Extra = extra
+
 		s.Index.Albums[albumID] = album
 
 		artistSpecifier := GetAlbumArtistSpecifier(album)
@@ -350,6 +358,9 @@ func (s *Indexer) SetupSlowArtistExtraMetadataLoop() {
 
 			artist.Extra = extra
 
+			stringPercent := strconv.FormatFloat(s.percentArtistsWithExtra()*100, 'g', 3, 64)
+			s.Logger.Log("Fetched extra metadata for artist '" + artist.Name + "' - " + stringPercent + "% of library done")
+
 			return
 		}
 
@@ -367,6 +378,9 @@ func (s *Indexer) SetupSlowArtistExtraMetadataLoop() {
 			defer s.mutex.Unlock()
 
 			album.Extra = extra
+
+			stringPercent := strconv.FormatFloat(s.percentAlbumsWithExtra()*100, 'g', 3, 64)
+			s.Logger.Log("Fetched extra metadata for album '" + album.Title + "' by '" + album.Artist + "' - " + stringPercent + "% of library done")
 
 			return
 		}

@@ -11,6 +11,19 @@ import (
 	"os"
 )
 
+func (s *Indexer) percentArtistsWithExtra() float64 {
+	totalArtists := float64(len(s.Index.Artists))
+
+	totalWithExtra := 0.0
+	for _, artist := range s.Index.Artists {
+		if artist.Extra != nil {
+			totalWithExtra += 1
+		}
+	}
+
+	return totalWithExtra / totalArtists
+}
+
 type ExtraArtistMetadata struct {
 	Name string `json:"strArtist,omitempty"`
 

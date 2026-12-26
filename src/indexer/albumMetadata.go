@@ -31,6 +31,19 @@ type ExtraAlbumMetadata struct {
 	Speed string `json:"strSpeed,omitempty"`
 }
 
+func (s *Indexer) percentAlbumsWithExtra() float64 {
+	totalAlbums := float64(len(s.Index.Albums))
+
+	totalWithExtra := 0.0
+	for _, album := range s.Index.Albums {
+		if album.Extra != nil {
+			totalWithExtra += 1
+		}
+	}
+
+	return totalWithExtra / totalAlbums
+}
+
 func (s *Indexer) getFirstAlbumWithoutMetadata() *Album {
 	s.mutex.RLock()
 	defer s.mutex.RUnlock()
@@ -61,8 +74,6 @@ func requestExtraAlbumMetadata(name string, artist string) (*ExtraAlbumMetadata,
 	if err != nil {
 		return nil, fmt.Errorf("Failed to read response body: %v", err)
 	}
-
-	fmt.Println(url, string(responseBody))
 
 	type AudioDbResponse struct {
 		Album []*ExtraAlbumMetadata `json:"album"`
