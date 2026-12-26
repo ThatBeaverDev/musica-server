@@ -131,5 +131,10 @@ func (config *Config) GetCacheDirectory() (string, error) {
 		}
 	}
 
+	err = os.WriteFile(libraryVersionLog, []byte("1"), 0644)
+	if err != nil {
+		panic(fmt.Errorf("failed to write library version file: %w", err))
+	}
+
 	return libraryCache, nil
 }
