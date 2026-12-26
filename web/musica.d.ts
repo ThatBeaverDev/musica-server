@@ -33,6 +33,19 @@ export interface Album {
 	tracks: Track[];
 
 	score: number;
+
+	releaseLabel: string;
+
+	style: string;
+	genre: string;
+
+	releaseType: string;
+
+	description: string;
+
+	mood: string;
+	theme: string;
+	speed: string;
 }
 
 export interface Artist {
