@@ -3,10 +3,9 @@ package logging
 import (
 	"fmt"
 	"musica-server/src/config"
+	"musica-server/src/logfmt"
 	"os"
-	"strings"
 	"sync"
-	"time"
 )
 
 type Logger struct {
@@ -21,28 +20,13 @@ func New(config *config.Config) (*Logger, error) {
 		return nil, fmt.Errorf("failed to open log file: %w", err)
 	}
 
-	logFile.WriteString("\nNew instance at " + now() + "\n")
+	logFile.WriteString("\nNew instance at " + logfmt.Now() + "\n")
 
 	return &Logger{
 		DebugMode: config.DebugMode,
 		file:      logFile,
 		mutex:     sync.Mutex{},
 	}, nil
-}
-
-func now() string {
-	now := time.Now()
-	return now.Format("2006-01-02 15:04:05")
-}
-
-func asStrings(values []any) []string {
-	result := make([]string, len(values))
-
-	for i, value := range values {
-		result[i] = fmt.Sprint(value)
-	}
-
-	return result
 }
 
 func (logger *Logger) Debug(values ...any) {
@@ -53,10 +37,7 @@ func (logger *Logger) Debug(values ...any) {
 	logger.mutex.Lock()
 	defer logger.mutex.Unlock()
 
-	strs := asStrings(values)
-
-	pre := "[" + now() + "] DEBUG:"
-	msg := pre + " " + strings.Join(strs, " ")
+	msg := logfmt.FormatLog("DEBUG", values)
 
 	logger.file.WriteString(msg + "\n")
 	fmt.Println(msg)
@@ -66,10 +47,7 @@ func (logger *Logger) Log(values ...any) {
 	logger.mutex.Lock()
 	defer logger.mutex.Unlock()
 
-	strs := asStrings(values)
-
-	pre := "[" + now() + "] INFO:"
-	msg := pre + " " + strings.Join(strs, " ")
+	msg := logfmt.FormatLog("INFO", values)
 
 	logger.file.WriteString(msg + "\n")
 	fmt.Println(msg)
@@ -79,10 +57,7 @@ func (logger *Logger) Warn(values ...any) {
 	logger.mutex.Lock()
 	defer logger.mutex.Unlock()
 
-	strs := asStrings(values)
-
-	pre := "[" + now() + "] WARNING:"
-	msg := pre + " " + strings.Join(strs, " ")
+	msg := logfmt.FormatLog("WARNING", values)
 
 	logger.file.WriteString(msg + "\n")
 	fmt.Fprintln(os.Stderr, msg)
@@ -92,10 +67,7 @@ func (logger *Logger) Error(values ...any) {
 	logger.mutex.Lock()
 	defer logger.mutex.Unlock()
 
-	strs := asStrings(values)
-
-	pre := "[" + now() + "] ERROR:"
-	msg := pre + " " + strings.Join(strs, " ")
+	msg := logfmt.FormatLog("ERROR", values)
 
 	logger.file.WriteString(msg + "\n")
 	fmt.Fprintln(os.Stderr, msg)
