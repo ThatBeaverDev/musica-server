@@ -93,7 +93,7 @@ func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 		releaseTime, err := util.ParseYear(releaseStore)
 
 		if err != nil {
-			return nil, fmt.Errorf("Failed to parse year of track: %w", err)
+			return nil, fmt.Errorf("Failed to parse year of track at '"+directory+"': %w", err)
 		}
 
 		release = int(releaseTime.UnixMilli())
