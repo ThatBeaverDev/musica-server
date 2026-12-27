@@ -17,10 +17,19 @@ export default function PlaylistContextMenu({
 	const playPlaylist = (playlist: Playlist, shuffle: boolean = false) => {
 		if (!playlist.tracks?.length) return;
 
+		function randomIndex(): number {
+			const random = Math.random() * playlist.tracks.length;
+			const index = Math.floor(random) - 1;
+
+			return index;
+		}
+
+		const start = shuffle ? randomIndex() : 0;
+
 		player.setQueue(
-			[],
-			playlist.tracks[0],
-			playlist.tracks.slice(1),
+			playlist.tracks.slice(0, start - 1),
+			playlist.tracks[start],
+			playlist.tracks.slice(start + 1),
 			shuffle
 		);
 		player.resume();

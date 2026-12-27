@@ -20,8 +20,21 @@ export default function AlbumContextMenu({
 
 	const playAlbum = (album: Album, shuffle: boolean = false) => {
 		if (!album.tracks?.length) return;
+		function randomIndex(): number {
+			const random = Math.random() * album.tracks.length;
+			const index = Math.floor(random) - 1;
 
-		player.setQueue([], album.tracks[0], album.tracks.slice(1), shuffle);
+			return index;
+		}
+
+		const start = shuffle ? randomIndex() : 0;
+
+		player.setQueue(
+			album.tracks.slice(0, start - 1),
+			album.tracks[start],
+			album.tracks.slice(start + 1),
+			shuffle
+		);
 		player.resume();
 	};
 	const onPlay = (shuffle: boolean) => playAlbum(album, shuffle);

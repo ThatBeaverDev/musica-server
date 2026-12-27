@@ -22,7 +22,21 @@ export default function ArtistContextMenu({
 
 		const tracks = artist.albums.map((album) => album.tracks).flat();
 
-		player.setQueue([], tracks[0], tracks.slice(1), shuffle);
+		function randomIndex(): number {
+			const random = Math.random() * tracks.length;
+			const index = Math.floor(random) - 1;
+
+			return index;
+		}
+
+		const start = shuffle ? randomIndex() : 0;
+
+		player.setQueue(
+			tracks.slice(0, start - 1),
+			tracks[start],
+			tracks.slice(start + 1),
+			shuffle
+		);
 		player.resume();
 	};
 	const onPlay = (shuffle: boolean) => playArtist(artist, shuffle);
