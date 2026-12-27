@@ -13,92 +13,25 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"time"
 )
 
-type Track struct {
-	Title  string
-	Artist string
+type LibraryIndex struct {
+	Root    string             `json:"-"`
+	Tracks  map[string]*Track  `json:"tracks"`
+	Albums  map[string]*Album  `json:"albums"`
+	Artists map[string]*Artist `json:"artists"`
 
-	Album         string
-	AlbumId       string
-	AlbumArtist   string
-	AlbumArtistId string
+	HasDuplicates bool        `json:"-"`
+	Duplicates    [][2]*Track `json:"-"`
 
-	AlbumIsSingleName bool
+	Mutex sync.RWMutex `json:"-"`
 
-	Modified int64
-	Release  int
-	Number   int
-	Duration time.Duration
-
-	Path string
-	ID   string
-	Size int64
-}
-
-func (t *Track) MarshalJSON() ([]byte, error) {
-	return nil, errors.New("Track cannot be marshalled - It should be converted to a WebExportedTrack first.")
-}
-
-type Album struct {
-	Title    string
-	Artist   string
-	ArtistId string
-	ID       string
-
-	Modified int64
-	Release  int
-	Tracks   []*Track
-
-	Extra *ExtraAlbumMetadata
-}
-
-func (a *Album) MarshalJSON() ([]byte, error) {
-	return nil, errors.New("Album cannot be marshalled - It should be converted to a WebExportedAlbum first.")
-}
-
-type Artist struct {
-	Name string
-	ID   string
-
-	Albums []*Album
-
-	Modified int64
-
-	Extra *ExtraArtistMetadata
-}
-
-func (a *Artist) MarshalJSON() ([]byte, error) {
-	return nil, errors.New("Artist cannot be marshalled - It should be converted to a WebExportedArtist first.")
-}
-
-type trackIndex struct {
-	Root    string
-	Tracks  map[string]*Track
-	Albums  map[string]*Album
-	Artists map[string]*Artist
-
-	HasDuplicates bool
-	Duplicates    [][2]*Track
-
-	Mutex sync.RWMutex
-}
-
-func GetTrackAlbumSpecifier(track Track) string {
-	return fmt.Sprint(track.AlbumArtist, ":", track.Album)
-}
-
-func GetAlbumSpecifierDirect(albumArtist string, album string) string {
-	return fmt.Sprint(albumArtist, ":", album)
-}
-
-func GetAlbumArtistSpecifier(album *Album) string {
-	return fmt.Sprint(album.Artist)
+	logger *logging.Logger
+	config *config.Config
 }
 
 type Indexer struct {
-	Index *trackIndex
+	Index *LibraryIndex
 
 	trackToPictureStoreMap map[string]string // ID to MIME
 	mutex                  sync.RWMutex
@@ -122,17 +55,14 @@ func New(directory string, idStorage *identityStorage.IdentityStorage, config *c
 		return nil, fmt.Errorf("failed to get cache directory: %w", err)
 	}
 
+	library, err := readIndex(logger, config)
+	if err != nil {
+		return nil, fmt.Errorf("failed to initiate library: %w", err)
+	}
+	library.Root = directory
+
 	indexer := Indexer{
-		Index: &trackIndex{
-			Root:    directory,
-			Tracks:  make(map[string]*Track),
-			Albums:  make(map[string]*Album),
-			Artists: make(map[string]*Artist),
-
-			HasDuplicates: false,
-
-			Mutex: sync.RWMutex{},
-		},
+		Index: library,
 
 		trackToPictureStoreMap: make(map[string]string), // ID to MIME
 
@@ -144,8 +74,18 @@ func New(directory string, idStorage *identityStorage.IdentityStorage, config *c
 		Logger:          logger,
 	}
 
+	ignores := make(map[string]int64)
+	for _, track := range library.Tracks {
+		absolutePath, err := filepath.Abs(track.Path)
+		if err != nil {
+			panic(errors.New("failed to convert index path to absolute (" + track.Path + ")"))
+		}
+
+		ignores[absolutePath] = track.ModifiedUnix
+	}
+
 	waitGroup := sync.WaitGroup{}
-	err = indexer.walk(indexer.Index.Root, &waitGroup)
+	err = indexer.walk(indexer.Index.Root, &waitGroup, ignores)
 	if err != nil {
 		return &Indexer{}, fmt.Errorf("Failed to walk IndexRoot: %w", err)
 	}
@@ -154,7 +94,32 @@ func New(directory string, idStorage *identityStorage.IdentityStorage, config *c
 	indexer.cleanupAlbums()
 	indexer.cleanupArtists()
 
+	waitGroup = sync.WaitGroup{}
+	for _, album := range library.Albums {
+		waitGroup.Go(func() {
+			// no network. If not cached, returns nil.
+			extra, err := indexer.GetAlbumExtraMetadata(album, false)
+			if err != nil {
+				indexer.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
+			}
+			album.Extra = extra
+		})
+	}
+	for _, artist := range library.Artists {
+		waitGroup.Go(func() {
+			// no network. If not cached, returns nil.
+			extra, err := indexer.GetArtistExtraMetadata(artist, false)
+			if err != nil {
+				indexer.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
+			}
+			artist.Extra = extra
+		})
+	}
+	waitGroup.Wait()
+
 	indexer.SetupSlowArtistExtraMetadataLoop()
+
+	go library.store()
 
 	return &indexer, nil
 }
@@ -194,19 +159,10 @@ func (s *Indexer) indexTrack(directory string) error {
 	return nil
 }
 
-func albumHasTrack(slice []Track, target Track) bool {
-	for _, track := range slice {
-		if track.ID == target.ID {
-			return true
-		}
-	}
-	return false
-}
-
-func (s *Indexer) walk(dir string, waitGroup *sync.WaitGroup) error {
+func (s *Indexer) walk(dir string, waitGroup *sync.WaitGroup, files map[string]int64) error {
 	contents, err := os.ReadDir(dir)
 	if err != nil {
-		return fmt.Errorf("Failed to list directory: %w", err)
+		return fmt.Errorf("Failed to list directory '"+dir+"': %w", err)
 	}
 
 	sort.Slice(contents, func(i, j int) bool {
@@ -215,9 +171,18 @@ func (s *Indexer) walk(dir string, waitGroup *sync.WaitGroup) error {
 
 	for _, child := range contents {
 		directory := path.Join(dir, child.Name())
+		stats, err := os.Stat(directory)
+		if err != nil {
+			return fmt.Errorf("failed to stat child file '"+directory+"': %w", err)
+		}
+
+		if time, ok := files[directory]; ok && time == stats.ModTime().Unix() {
+			// ignore, we've already indexed this in it's current state
+			break
+		}
 
 		if child.IsDir() {
-			err := s.walk(directory, waitGroup)
+			err := s.walk(directory, waitGroup, files)
 
 			if err != nil {
 				return err

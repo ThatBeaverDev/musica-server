@@ -45,3 +45,4 @@ through docker mappings.
 | `organise`      | `false`               | Whether to re-organise the media library on startup                                                                                    |
 | `noWeb`         | `false`               | Used to disable the webserver, meaning musica wakes up and then exits. Used for testing the organiser.                                 |
 | `playlistsFile` | `./playlists.json`    | File for playlists to be stored in. Must be atomically-writable (don't map specifically this file in docker, map the parent folder)    |
+| `indexFile`     | `./index.json`        | File for the index to be stored in. Must be atomically-writable (don't map specifically this file in docker, map the parent folder)    |

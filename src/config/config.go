@@ -18,6 +18,7 @@ type Config struct {
 	HistoryFile   string `json:"history"`
 	LogFile       string `json:"logFile"`
 	PlaylistsFile string `json:"playlistsFile"`
+	IndexFile     string `json:"indexfile"`
 
 	OrganiseLibrary bool `json:"organise"`
 	NoWeb           bool `json:"noWeb"`
@@ -31,6 +32,7 @@ const defaultScoresFile = "./scores.json"
 const defaultHistoryFile = "./history.json"
 const defaultLogFile = "./musica-server.log"
 const defaultPlaylistsFile = "./playlists.json"
+const defaultIndexFile = "./index.json"
 
 func New() (*Config, error) {
 	var Cfg Config
@@ -47,6 +49,7 @@ func New() (*Config, error) {
 			HistoryFile:   defaultHistoryFile,
 			LogFile:       defaultLogFile,
 			PlaylistsFile: defaultPlaylistsFile,
+			IndexFile:     defaultIndexFile,
 
 			OrganiseLibrary: false,
 			NoWeb:           false,
@@ -80,6 +83,9 @@ func New() (*Config, error) {
 	}
 	if Cfg.PlaylistsFile == "" {
 		Cfg.PlaylistsFile = defaultPlaylistsFile
+	}
+	if Cfg.IndexFile == "" {
+		Cfg.IndexFile = defaultIndexFile
 	}
 	// zero value of bool is false, therefore `organise` defaults to false, as does `DebugMode` and `noWeb`
 

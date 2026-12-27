@@ -42,7 +42,7 @@ func TrackToWeb(track *indexer.Track, scoresManager *scores.ScoreManager) *WebEx
 
 		IsSingle: track.AlbumIsSingleName,
 
-		Modified: track.Modified,
+		Modified: track.ModifiedUnix,
 		Release:  track.Release,
 		Number:   track.Number,
 

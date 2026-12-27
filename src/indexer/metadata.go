@@ -141,10 +141,10 @@ func (s *Indexer) fileMetaData(directory string) (*Track, error) {
 
 		AlbumIsSingleName: albumIsSingleName,
 
-		Modified: modified,
-		Release:  release,
-		Path:     relative,
-		Duration: props.Length,
+		ModifiedUnix: modified,
+		Release:      release,
+		Path:         relative,
+		Duration:     props.Length,
 
 		ID:     id,
 		Number: number,
@@ -177,18 +177,13 @@ func (s *Indexer) getOrCreateAlbumLocked(track *Track) *Album {
 			Artist:   track.AlbumArtist,
 			ArtistId: "",
 
-			Modified: track.Modified,
+			Modified: track.ModifiedUnix,
 			Release:  track.Release,
 			Tracks:   []*Track{},
 			ID:       albumID,
 		}
 
-		// no network. If not cached, returns nil.
-		extra, err := s.GetAlbumExtraMetadata(album, false)
-		if err != nil {
-			s.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
-		}
-		album.Extra = extra
+		// extra metadata is handled in bulk later.
 
 		s.Index.Albums[albumID] = album
 
@@ -208,12 +203,7 @@ func (s *Indexer) getOrCreateAlbumLocked(track *Track) *Album {
 				Albums: []*Album{album},
 			}
 
-			// no network. If not cached, returns nil.
-			extra, err := s.GetArtistExtraMetadata(artist, false)
-			if err != nil {
-				s.Logger.Warn("failure to retrieve artist extra metadata, bypassing:", err)
-			}
-			artist.Extra = extra
+			// extra metadata is handled in bulk later
 
 			s.Index.Artists[artistID] = artist
 		}
@@ -238,8 +228,8 @@ func (s *Indexer) removeTrackFromAlbumLocked(album *Album, trackPath string) {
 					release = track.Release
 				}
 
-				if track.Modified > modified {
-					modified = track.Modified
+				if track.ModifiedUnix > modified {
+					modified = track.ModifiedUnix
 				}
 			}
 
@@ -288,14 +278,14 @@ func (s *Indexer) addTrackToAlbumLocked(album *Album, track *Track) {
 		album.Release = track.Release
 	}
 
-	if track.Modified > album.Modified {
-		album.Modified = track.Modified
+	if track.ModifiedUnix > album.Modified {
+		album.Modified = track.ModifiedUnix
 	}
 
 	artist, ok := s.Index.Artists[album.ArtistId]
 	if ok {
-		if track.Modified > artist.Modified {
-			artist.Modified = track.Modified
+		if track.ModifiedUnix > artist.Modified {
+			artist.Modified = track.ModifiedUnix
 		}
 	}
 
