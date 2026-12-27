@@ -56,7 +56,7 @@ func roundFloat(val float64, precision uint) float64 {
 }
 
 func New(indexer *indexer.Indexer) (*HistoryManager, error) {
-	history, err := readHistory(indexer)
+	history, err := readHistory(indexer.Logger, indexer.Config)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to read history from history store: %w", err)
 	}

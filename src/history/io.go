@@ -4,8 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"musica-server/src/config"
 	safeFS "musica-server/src/fs"
-	"musica-server/src/indexer"
+	"musica-server/src/logging"
 	"os"
 )
 
@@ -29,12 +30,12 @@ func parseV1(jsonData []byte) (TrackHistoryMap, error) {
 }
 
 // load data from appropriate version
-func readHistory(indexer *indexer.Indexer) (History, error) {
-	jsonData, err := os.ReadFile(indexer.Config.HistoryFile)
+func readHistory(logger *logging.Logger, config *config.Config) (History, error) {
+	jsonData, err := os.ReadFile(config.HistoryFile)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			// Doesn't exist, return a fresh map
-			indexer.Logger.Log("Creating blank history store.")
+			logger.Log("Creating blank history store.")
 			return History{Tracks: make(TrackHistoryMap)}, nil
 		}
 		return History{}, fmt.Errorf("failed to read scores file: %w", err)
