@@ -38,7 +38,7 @@ func readHistory(logger *logging.Logger, config *config.Config) (History, error)
 			logger.Log("Creating blank history store.")
 			return History{Tracks: make(TrackHistoryMap)}, nil
 		}
-		return History{}, fmt.Errorf("failed to read scores file: %w", err)
+		return History{}, fmt.Errorf("failed to read history file: %w", err)
 	}
 
 	// try V1
