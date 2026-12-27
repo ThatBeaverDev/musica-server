@@ -306,6 +306,11 @@ class AudioPlayer {
 		debug("reset");
 		this.stop();
 
+		const oldTrack = this.currentTrack;
+		if (oldTrack != undefined) {
+			this.#concludeCurrentTrackPlayback(oldTrack);
+		}
+
 		this.queue = {
 			isDynamic: false,
 
