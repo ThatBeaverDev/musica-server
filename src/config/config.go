@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	ids "musica-server/src"
+	"musica-server/src/logfmt"
 	"os"
 	"path"
 )
@@ -113,12 +114,14 @@ func (config *Config) GetCacheDirectory() (string, error) {
 	contentsBytes, err := os.ReadFile(libraryVersionLog)
 	if err != nil {
 		// assume broken
+		fmt.Println(logfmt.FormatLog("INFO", []any{"Deleting Cache due to failed read"}))
 		deleteCache()
 	}
 	contents := string(contentsBytes)
 
 	if contents != "1" {
 		// not our version. delete it
+		fmt.Println(logfmt.FormatLog("INFO", []any{"Deleting Cache due to incorrect version"}))
 		deleteCache()
 	}
 
