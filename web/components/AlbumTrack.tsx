@@ -1,3 +1,4 @@
+import { EllipsisVertical } from "lucide-react";
 import { getTrackMetadata } from "../lib/metadata/tracks";
 import { colourScore } from "../lib/score";
 import { Track } from "../musica";
@@ -107,6 +108,19 @@ export default function AlbumTrack({
 			<p
 				className={styles.duration}
 			>{`${minutesFormatted}:${secondsFormatted}`}</p>
+
+			<EllipsisVertical
+				onClick={(e) => {
+					e.stopPropagation();
+					activateContextMenu(e, {
+						type: "tracks",
+						tracks: [track],
+						allowPlay: true,
+						trackList: trackList,
+						index: index
+					});
+				}}
+			/>
 		</div>
 	);
 }
