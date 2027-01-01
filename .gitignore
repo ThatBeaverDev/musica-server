@@ -8,6 +8,7 @@ cache
 config.json
 scores.json
 history.json
+index.json
 
 # python
 __pycache__
