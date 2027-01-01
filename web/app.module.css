@@ -8,11 +8,18 @@
 	--cardColour: #202020;
 }
 
+@font-face {
+	font-family: "custom_user_font";
+	src: url("/custom_font.ttf") format("truetype");
+	font-weight: normal;
+	font-style: normal;
+}
+
 * {
 	margin: 0;
 	padding: 0;
 	box-sizing: border-box;
-	font-family: monospace;
+	font-family: "custom_user_font", monospace;
 }
 
 body {

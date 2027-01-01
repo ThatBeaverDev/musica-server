@@ -14,11 +14,12 @@ type Config struct {
 
 	MediaLibrary string `json:"mediaLibrary"`
 
-	ScoresFile    string `json:"scores"`
-	HistoryFile   string `json:"history"`
-	LogFile       string `json:"logFile"`
-	PlaylistsFile string `json:"playlistsFile"`
-	IndexFile     string `json:"indexfile"`
+	ScoresFile     string `json:"scores"`
+	HistoryFile    string `json:"history"`
+	LogFile        string `json:"logFile"`
+	PlaylistsFile  string `json:"playlistsFile"`
+	IndexFile      string `json:"indexfile"`
+	CustomFontFile string `json:"customFontFile"`
 
 	OrganiseLibrary bool `json:"organise"`
 	NoWeb           bool `json:"noWeb"`

@@ -143,6 +143,11 @@ func New(indexer *indexer.Indexer, idStorage *identityStorage.IdentityStorage, s
 	// config
 	ws.static("/manifest.webmanifest", "./public/manifest.webmanifest", "application/manifest+json")
 
+	// font
+	if ws.indexer.Config.CustomFontFile != "" {
+		ws.static("/custom_font.ttf", ws.indexer.Config.CustomFontFile, "font/ttf")
+	}
+
 	return ws
 }
 
