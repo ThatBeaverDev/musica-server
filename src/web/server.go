@@ -9,6 +9,7 @@ import (
 	scores "musica-server/src/scores"
 	search "musica-server/src/search"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/go-chi/chi/middleware"
@@ -145,7 +146,13 @@ func New(indexer *indexer.Indexer, idStorage *identityStorage.IdentityStorage, s
 
 	// font
 	if ws.indexer.Config.CustomFontFile != "" {
-		ws.static("/custom_font.ttf", ws.indexer.Config.CustomFontFile, "font/ttf")
+		_, err := os.Stat(ws.indexer.Config.CustomFontFile)
+		if err == nil {
+			ws.static("/custom_font.ttf", ws.indexer.Config.CustomFontFile, "font/ttf")
+		} else {
+			// can't access file so won't use it
+			ws.logger.Warn(fmt.Errorf("failed to access custom font file. This error can be ignored if you're using docker and don't have one (%w)", err))
+		}
 	}
 
 	return ws
